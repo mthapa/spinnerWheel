@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spinning Wheel Picker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f8ff;
+      padding: 2rem;
+    }
+
+    canvas {
+      border: 5px solid #3498db;
+      border-radius: 50%;
+      margin: 2rem auto;
+      display: block;
+    }
+
+    #winner {
+      font-size: 2rem;
+      margin-top: 2rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    button {
+      font-size: 1.2rem;
+      padding: 1rem 2rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎡 Random Name Spinner 🎡</h1>
+  <input type="file" id="fileInput" accept=".csv" />
+  <br />
+  <button id="spinBtn" disabled>Spin the Wheel</button>
+  <canvas id="wheel" width="1200" height="1200"></canvas>
+  <div id="winner"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    let radius = canvas.width / 2;
+    let names = [];
+    let anglePerSlice = 0;
+    let currentAngle = 0;
+    let spinning = false;
+
+    const colors = ['#e74c3c', '#2ecc71', '#3498db', '#f1c40f', '#9b59b6', '#1abc9c', '#e67e22', '#95a5a6'];
+
+    function drawWheel() {
+      const len = names.length;
+      anglePerSlice = (2 * Math.PI) / len;
+      radius = canvas.width / 2;
+      // Dynamically adjust font size based on number of names
+      let fontSize = Math.max(10, Math.floor((Math.PI * radius) / len * 0.7));
+      for (let i = 0; i < len; i++) {
+        const angle = i * anglePerSlice;
+        ctx.beginPath();
+        ctx.moveTo(radius, radius);
+        ctx.arc(radius, radius, radius, angle, angle + anglePerSlice);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.save();
+        ctx.translate(radius, radius);
+        ctx.rotate(angle + anglePerSlice / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = `${fontSize}px Arial`;
+        ctx.fillText(names[i], radius - 10, 5);
+        ctx.restore();
+      }
+    }
+
+    function spinWheel() {
+      if (spinning) return;
+      spinning = true;
+      const spinTime = Math.random() * 2000 + 3000;
+      const totalRotation = Math.random() * 360 + 1440;
+      const start = performance.now();
+
+      function rotate(timestamp) {
+        const elapsed = timestamp - start;
+        const progress = Math.min(elapsed / spinTime, 1);
+        const easing = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+        const angle = (totalRotation * easing) * Math.PI / 180;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.translate(radius, radius);
+        ctx.rotate(angle);
+        ctx.translate(-radius, -radius);
+        drawWheel();
+        ctx.restore();
+
+        if (progress < 1) {
+          requestAnimationFrame(rotate);
+        } else {
+          determineWinner(angle);
+          spinning = false;
+        }
+      }
+
+      requestAnimationFrame(rotate);
+    }
+
+    function determineWinner(finalAngle) {
+      const totalAngle = (2 * Math.PI - (finalAngle % (2 * Math.PI))) % (2 * Math.PI);
+      const index = Math.floor(totalAngle / anglePerSlice);
+      const winner = names[index];
+      document.getElementById('winner').textContent = `🎉 Winner: ${winner} 🎉`;
+
+      confetti({
+        particleCount: 300,
+        spread: 90,
+        origin: { y: 0.6 }
+      });
+    }
+
+    document.getElementById('fileInput').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const text = e.target.result;
+        names = text.split('\n').map(n => n.trim()).filter(Boolean);
+        if (names.length > 1) {
+          document.getElementById('spinBtn').disabled = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawWheel();
+          alert(`${names.length} names loaded!`);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('spinBtn').addEventListener('click', spinWheel);
+  </script>
+</body>
+</html>
