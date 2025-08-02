@@ -86,14 +86,22 @@
 <body>
   <div style="position: relative; z-index: 1;">
     <h1 class="fancy-title">🎡 Dhimay Guitar Giveaway 🎡</h1>
-    <label for="fileInput" class="file-label">Choose CSV File</label>
-    <input type="file" id="fileInput" accept=".csv" />
-    <div style="height:0.5em;"></div>
-    <span id="nameCount" style="font-size:1.1rem; color:#555; display:block; margin-bottom:1em;"></span>
-    <button id="spinBtn" disabled>Spin the Wheel</button>
+    <div class="input-row">
+      <label for="fileInput" class="file-label">Choose CSV File</label>
+      <input type="file" id="fileInput" accept=".csv" />
+      <button id="spinBtn" disabled>Spin the Wheel</button>
+    </div>
+    <span id="nameCount" style="font-size:1.1rem; color:#555; display:block; margin:0.5em 0 1em 0;"></span>
     <canvas id="wheel" width="1000" height="1000"></canvas>
     <div id="winner"></div>
   </div>
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5em;
+      margin-bottom: 0.5em;
+    }
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <script>
