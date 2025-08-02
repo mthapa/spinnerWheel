@@ -35,6 +35,7 @@
 <body>
   <h1>🎡 Random Name Spinner 🎡</h1>
   <input type="file" id="fileInput" accept=".csv" />
+  <span id="nameCount" style="font-size:1.1rem; margin-left:1em; color:#555;"></span>
   <br />
   <button id="spinBtn" disabled>Spin the Wheel</button>
   <canvas id="wheel" width="1000" height="1000"></canvas>
@@ -133,10 +134,17 @@
       ctx.fillText(`🎉 ${winner} 🎉`, radius, radius);
       ctx.restore();
 
+      // Use the global confetti function to fill the whole page
       confetti({
         particleCount: 300,
-        spread: 90,
-        origin: { y: 0.6 }
+        spread: 120,
+        origin: { y: 0.6 },
+        startVelocity: 45,
+        ticks: 400,
+        zIndex: 9999,
+        disableForReducedMotion: true,
+        resize: true,
+        useWorker: true
       });
     }
 
@@ -148,11 +156,14 @@
       reader.onload = function (e) {
         const text = e.target.result;
         names = text.split('\n').map(n => n.trim()).filter(Boolean);
+        const nameCountSpan = document.getElementById('nameCount');
         if (names.length > 1) {
           document.getElementById('spinBtn').disabled = false;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           drawWheel();
-          alert(`${names.length} names loaded!`);
+          nameCountSpan.textContent = `(${names.length} names loaded)`;
+        } else {
+          nameCountSpan.textContent = '';
         }
       };
       reader.readAsText(file);
